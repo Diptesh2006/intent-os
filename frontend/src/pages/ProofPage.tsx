@@ -48,7 +48,8 @@ export function ProofPage() {
   const verified = intent.state === 'VERIFIED_COMPLETE';
   const caught = (intent.timeline ?? []).some((e) => e.event_type === 'PROOF_CHECK_COMPLETED' && e.payload?.verdict === 'UNVERIFIED');
   const pair = comparePair(intent);
-  const days = Math.max(1, Math.round((new Date(intent.updated_at).getTime() - new Date(intent.created_at).getTime()) / 86_400_000));
+  const days = Math.round((new Date(intent.updated_at).getTime() - new Date(intent.created_at).getTime()) / 86_400_000);
+  const when = days < 1 ? 'the same day it was reported' : `${days} day${days === 1 ? '' : 's'} after the report`;
 
   return (
     <div className="proof-page">
@@ -67,7 +68,7 @@ export function ProofPage() {
         {caught && (
           <p className="proof-headline">
             The authority said it was resolved. <strong>The evidence said otherwise.</strong> ProofLoop reopened it
-            {verified ? ` and followed through until it was actually fixed, ${days} days after the report.` : ' and is still following up.'}
+            {verified ? ` and followed through until it was actually fixed, ${when}.` : ' and is still following up.'}
           </p>
         )}
         <ol className="milestones">

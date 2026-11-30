@@ -251,7 +251,7 @@ def verify(db: Session, row: IntentRow, confirmed: bool) -> None:
             'result': 'UNVERIFIED', 'authority_status': 'RESOLVED', 'user_confirmation': 'REJECTED',
             'evidence_status': 'INSUFFICIENT', 'reason': reason, 'recommended_action': 'REQUEST_REOPENING', **ai,
         }
-        act(db, row, 'reject', 'VERIFICATION_FAILED', row.verification, 'verification-engine')
+        act(db, row, 'reject', 'VERIFICATION_FAILED', row.verification, 'user')
 
 
 def follow_up(db: Session, settings: Settings, row: IntentRow) -> None:

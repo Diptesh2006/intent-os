@@ -77,7 +77,7 @@ export const CATEGORY_LABEL: Record<string, string> = {
 
 export const CATEGORY_ICON: Record<string, string> = {
   streetlight: '💡',
-  pothole: '🕳️',
+  pothole: '🚧',
   garbage: '🗑️',
   water_leak: '💧',
   drainage: '🌊',
