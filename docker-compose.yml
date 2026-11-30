@@ -7,20 +7,29 @@ services:
       POSTGRES_PASSWORD: intentos
     volumes: [intent-os-db:/var/lib/postgresql/data]
     healthcheck: {test: [CMD-SHELL, pg_isready -U intentos -d intentos], interval: 5s, timeout: 5s, retries: 10}
+
   backend:
     build: .
     ports: ['8000:8000']
     environment:
-      DEMO_MODE: 'true'
+      DEMO_MODE: ${DEMO_MODE:-true}
+      PROFILE_NAME: ${PROFILE_NAME:-Citizen}
+      CITY: ${CITY:-Bengaluru}
       DATABASE_URL: postgresql://intentos:intentos@db:5432/intentos
+      UPLOAD_DIR: /data/uploads
       NROUTER_API_KEY: ${NROUTER_API_KEY:-}
       NROUTER_BASE_URL: ${NROUTER_BASE_URL:-https://api.nrouter.ai/v1}
       NROUTER_MODEL: ${NROUTER_MODEL:-nrouter/auto}
+      NROUTER_VISION_MODEL: ${NROUTER_VISION_MODEL:-nrouter/auto}
+      NROUTER_TRANSCRIPTION_MODEL: ${NROUTER_TRANSCRIPTION_MODEL:-whisper-1}
+    volumes: [intent-os-uploads:/data/uploads]
     depends_on: {db: {condition: service_healthy}}
+
   frontend:
-    image: nginx:alpine
+    build: ./frontend
     ports: ['3000:80']
-    volumes: ['./frontend:/usr/share/nginx/html:ro']
     depends_on: [backend]
+
 volumes:
   intent-os-db:
+  intent-os-uploads:
