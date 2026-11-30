@@ -5,6 +5,7 @@ __pycache__/
 uploads/
 data/
 .DS_Store
+.netlify
 node_modules/
 dist/
 *.tsbuildinfo
