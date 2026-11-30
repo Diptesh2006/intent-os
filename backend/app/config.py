@@ -4,7 +4,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     """Runtime configuration. Every field can be set from the environment (upper-case name)."""
 
-    model_config = SettingsConfigDict(env_file='.env', extra='ignore')
+    model_config = SettingsConfigDict(env_file=('../.env', '.env'), extra='ignore')
 
     database_url: str = 'sqlite:///./data/intentos.db'
     upload_dir: str = './data/uploads'

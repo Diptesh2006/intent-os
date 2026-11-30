@@ -64,10 +64,20 @@ def test_verifier_uses_vision_model_when_configured(tmp_path):
     route = respx.post('https://llm.test/v1/chat/completions').mock(return_value=_completion(
         '```json\n{"verdict":"VERIFIED","confidence":0.7,"observations":["lamp lit"],"reasons":["ok"],'
         '"recommended_action":"CLOSE"}\n```'))
-    v = verifier.check(s, 'streetlight', 'lit', [_photo('streetlight-resolution-dark.png', 'resolution')])
+    upload = _photo('streetlight-repaired.png', 'after')
+    upload.asset = None  # a citizen's own photo, not a bundled demo image
+    v = verifier.check(s, 'streetlight', 'lit', [upload])
     assert v.verdict == 'VERIFIED' and v.provider.startswith('nrouter')
     sent = json.loads(route.calls[0].request.content)
     assert any(part.get('type') == 'image_url' for part in sent['messages'][0]['content'])
+
+
+@respx.mock
+def test_verifier_keeps_demo_verdicts_with_a_key(tmp_path):
+    s = make_settings(tmp_path, nrouter_api_key='k', nrouter_base_url='https://llm.test/v1')
+    route = respx.post('https://llm.test/v1/chat/completions')
+    v = verifier.check(s, 'streetlight', 'lit', [_photo('streetlight-resolution-dark.png', 'resolution')])
+    assert v.verdict == 'UNVERIFIED' and v.provider == 'proofloop-offline-fixtures' and not route.called
 
 
 @respx.mock

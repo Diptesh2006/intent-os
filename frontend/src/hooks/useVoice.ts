@@ -42,7 +42,8 @@ export function useVoice(serverAvailable: boolean, onText: (text: string, final:
 
   useEffect(() => {
     const canRecord = typeof MediaRecorder !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
-    setMode(serverAvailable && canRecord ? 'server' : speechRecognitionCtor() ? 'browser' : 'none');
+    // Prefer live on-device recognition: words appear while you speak and it needs no API.
+    setMode(speechRecognitionCtor() ? 'browser' : serverAvailable && canRecord ? 'server' : 'none');
   }, [serverAvailable]);
 
   const stopMeter = useCallback(() => {
@@ -90,7 +91,15 @@ export function useVoice(serverAvailable: boolean, onText: (text: string, final:
       }
       onTextRef.current((finalText + interim).trim(), false);
     };
-    rec.onerror = (e) => setError(e.error === 'not-allowed' ? 'Microphone permission was denied' : `Speech recognition: ${e.error}`);
+    rec.onerror = (e) => {
+      const messages: Record<string, string> = {
+        'not-allowed': 'Microphone permission was denied. Allow it in the address bar, or type instead',
+        network: 'Speech recognition needs internet (use Chrome or Edge). You can type instead',
+        'no-speech': 'No speech heard. Tap the mic and try again',
+        'audio-capture': 'No microphone found. You can type instead',
+      };
+      setError(messages[e.error] ?? `Speech recognition: ${e.error}`);
+    };
     rec.onend = () => {
       setListening(false);
       stopMeter();
@@ -125,7 +134,7 @@ export function useVoice(serverAvailable: boolean, onText: (text: string, final:
           setError(
             err instanceof ApiError && err.status === 503
               ? 'Server transcription is not configured. Switched to on-device recognition'
-              : 'Transcription failed. Try again or type instead',
+              : 'Server transcription failed. Tap the mic to try on-device recognition, or type instead',
           );
         } finally {
           setBusy(false);

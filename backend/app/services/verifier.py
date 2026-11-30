@@ -136,10 +136,14 @@ def _vision(settings: Settings, category: str, desired_outcome: str, photos: lis
 
 def check(settings: Settings, category: str, desired_outcome: str, photos: list[Photo]) -> Verdict:
     ids = [p.evidence_id for p in photos]
+    # Bundled demo photos always use their stored verdicts, so the scripted demo is identical with or without keys.
+    # The most recent photo after the citizen's report decides the fixture.
+    latest = next((p for p in reversed(photos) if p.role != 'before'), None)
+    if latest and latest.asset in FIXTURES:
+        return Verdict(**FIXTURES[latest.asset], provider='proofloop-offline-fixtures', evidence_ids=ids)
     if settings.llm_enabled and (result := _vision(settings, category, desired_outcome, photos)):
         result.evidence_ids = ids
         return result
-    # The most recent photo after the citizen's report decides the fixture.
     for photo in reversed(photos):
         if photo.role != 'before' and photo.asset in FIXTURES:
             return Verdict(**FIXTURES[photo.asset], provider='proofloop-offline-fixtures', evidence_ids=ids)

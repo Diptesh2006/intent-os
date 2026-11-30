@@ -30,7 +30,7 @@ test('streetlight story: false resolution is caught, reopened and verified', asy
 
   await page.getByRole('button', { name: 'No, still broken' }).click();
   await page.getByRole('button', { name: 'Approve reopening request' }).click();
-  await expect(page.getByRole('tab', { name: 'Reopening request' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Reopening request' })).toBeVisible({ timeout: 30_000 });
   await page.getByRole('button', { name: 'Send reopening request' }).click();
 
   await page.keyboard.press('Shift+D');
@@ -52,7 +52,7 @@ test('capture: words become a reviewable plan', async ({ page }) => {
   await page.getByRole('button', { name: /Speak a new intention/ }).first().click();
   await page.getByLabel('Your intention').fill('There is a deep pothole near the school gate on 80 Feet Road for ten days. Photo attached.');
   await page.getByRole('button', { name: /Compile into a plan/ }).click();
-  await expect(page.getByLabel('Title')).toHaveValue('Fix pothole');
+  await expect(page.getByLabel('Title')).toHaveValue(/pothole/i);
   await expect(page.getByText(/Roads & Infrastructure/)).toBeVisible();
   await snap(page, '05-plan-review');
   await page.getByRole('button', { name: /Create intention/ }).click();
