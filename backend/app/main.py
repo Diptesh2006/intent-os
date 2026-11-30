@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from enum import Enum
 from uuid import uuid4
 from typing import Any
-import json, os, urllib.request
+import json, os, urllib.request, uuid
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
@@ -58,6 +58,24 @@ def health(): return {'status':'ok','mode':'deterministic-demo'}
 def provider_status():
     configured=bool(os.getenv('NROUTER_API_KEY'))
     return {'ai_provider':'nrouter' if configured else 'deterministic','configured':configured,'model':os.getenv('NROUTER_MODEL','nrouter/auto') if configured else None,'base_url':os.getenv('NROUTER_BASE_URL','https://api.nrouter.ai/v1') if configured else None,'authority':'simulated'}
+@app.post('/api/voice/transcribe')
+async def transcribe(file: UploadFile=File(...), language: str|None=None):
+    data=await file.read()
+    if len(data)>25*1024*1024: raise HTTPException(413,'Audio exceeds 25 MB limit')
+    if file.content_type not in {'audio/webm','audio/wav','audio/mpeg','audio/mp4','audio/ogg','audio/flac'}: raise HTTPException(415,'Unsupported audio type')
+    key=os.getenv('NROUTER_API_KEY')
+    if not key: raise HTTPException(503,'Live transcription is not configured')
+    boundary='----IntentOS'+uuid.uuid4().hex
+    parts=[]
+    def field(name,value): return f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{value}\r\n'.encode()
+    parts += [field('model',os.getenv('NROUTER_TRANSCRIPTION_MODEL','whisper-1'))]
+    if language: parts += [field('language',language)]
+    parts += [f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{file.filename or "recording.webm"}"\r\nContent-Type: {file.content_type}\r\n\r\n'.encode()+data+b'\r\n',f'--{boundary}--\r\n'.encode()]
+    request=urllib.request.Request(os.getenv('NROUTER_BASE_URL','https://api.nrouter.ai/v1')+'/audio/transcriptions',data=b''.join(parts),headers={'Authorization':'Bearer '+key,'Content-Type':'multipart/form-data; boundary='+boundary})
+    try:
+        with urllib.request.urlopen(request,timeout=30) as response: result=json.loads(response.read())
+        return {'text':result.get('text',''),'provider':'nrouter','model':os.getenv('NROUTER_TRANSCRIPTION_MODEL','whisper-1')}
+    except Exception as exc: raise HTTPException(502,'Transcription provider failed') from exc
 @app.post('/api/intents/compile',response_model=CompiledIntent)
 def compile_intent(r:CompileRequest): return compile_with_nrouter(r.transcript) or compile_text(r.transcript)
 @app.post('/api/intents',response_model=Intent)
