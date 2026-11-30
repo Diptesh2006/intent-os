@@ -39,6 +39,13 @@ stored verdicts for the bundled demo photos. Put `NROUTER_API_KEY` in `.env` (se
 
 Demo seeding always uses the offline engines, so every reset starts from the same state.
 
+### Deploy (one service, free)
+
+[Render](https://render.com): **New → Blueprint**, pick this repo. [`render.yaml`](render.yaml) builds
+[`Dockerfile.web`](Dockerfile.web), which serves the web app and the API from one URL with no keys needed. The free plan
+sleeps after 15 minutes idle (the first visit then takes about a minute) and restarts from the seeded demo.
+Add `NROUTER_API_KEY` in the dashboard to switch on live AI.
+
 ### Local development
 
 ```bash

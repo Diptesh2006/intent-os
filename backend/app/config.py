@@ -10,6 +10,8 @@ class Settings(BaseSettings):
     upload_dir: str = './data/uploads'
     demo_mode: bool = True
     seed_on_startup: bool = True
+    # When set (single-service deploys), the API also serves the built web app from this folder.
+    static_dir: str | None = None
     profile_name: str = 'Citizen'
     city: str = 'Bengaluru'
 

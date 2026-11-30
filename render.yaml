@@ -1,0 +1,14 @@
+# Render Blueprint: New → Blueprint → pick this repo. Runs offline (no keys needed).
+services:
+  - type: web
+    name: proofloop
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.web
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PROFILE_NAME
+        value: Citizen
+      - key: NROUTER_API_KEY   # optional: set in the dashboard to switch on live AI
+        sync: false
